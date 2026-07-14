@@ -1,0 +1,39 @@
+# docker-compose.yml - Grupo 2 - Guilherme Rodrigues (n 139920), Rodrigo Morgadinho (139936), Simao Dias (n 139909), Thais Patricio (n 139923)
+
+services:
+  servidor:
+    build:
+      context: .
+      dockerfile: Dockerfile.servidor
+    image: projetosov-servidor
+    container_name: chat_servidor
+    networks:
+      - chat_net
+    ports:
+      - "5678:5678"
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "pgrep", "servidor"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  cliente:
+    build:
+      context: .
+      dockerfile: Dockerfile.cliente
+    image: projetosov-cliente
+    container_name: chat_cliente
+    networks:
+      - chat_net
+    depends_on:
+      servidor:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+
+networks:
+  chat_net:
+    driver: bridge

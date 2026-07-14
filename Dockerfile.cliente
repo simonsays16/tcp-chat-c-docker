@@ -1,0 +1,14 @@
+# Dockerfile.cliente - Grupo 2 - Guilherme Rodrigues (n 139920), Rodrigo Morgadinho (139936), Simao Dias (n 139909), Thais Patricio (n 139923)
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends gcc libc6-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY cliente.c .
+RUN gcc -Wall -Wextra -O2 -o cliente cliente.c -lpthread
+
+CMD ["./cliente", "servidor", "5678"]
